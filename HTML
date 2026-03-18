@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Energy Efficiency Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f3;
+    margin: 0;
+}
+
+.header {
+    background: #2c7be5;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    padding: 20px;
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    flex: 1;
+}
+
+input {
+    width: 90%;
+    padding: 8px;
+    margin: 8px 0;
+}
+
+button {
+    background: #2c7be5;
+    color: white;
+    padding: 10px;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+}
+
+.result-box {
+    margin-top: 15px;
+    padding: 10px;
+    background: #f1f1f1;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>⚡ Energy Efficiency Dashboard</h1>
+</div>
+
+<div class="container">
+
+    <!-- INPUT PANEL -->
+    <div class="card">
+        <h3>Enter Building Details</h3>
+
+        <input type="number" id="area" placeholder="Area (sq.m)">
+        <input type="number" id="people" placeholder="Number of People">
+        <input type="number" id="appliances" placeholder="Appliances Count">
+        <input type="number" id="hours" placeholder="Usage Hours/Day">
+
+        <button onclick="calculate()">Calculate</button>
+
+        <div class="result-box" id="results"></div>
+    </div>
+
+    <!-- CHART PANEL -->
+    <div class="card">
+        <h3>Energy Breakdown</h3>
+        <canvas id="chart"></canvas>
+    </div>
+
+</div>
+
+<script>
+let chart;
+
+function calculate() {
+    let area = parseFloat(document.getElementById("area").value) || 0;
+    let people = parseFloat(document.getElementById("people").value) || 0;
+    let appliances = parseFloat(document.getElementById("appliances").value) || 0;
+    let hours = parseFloat(document.getElementById("hours").value) || 0;
+
+    // Energy model
+    let areaEnergy = area * 0.5;
+    let peopleEnergy = people * 1.2;
+    let applianceEnergy = appliances * 2 * hours;
+
+    let totalEnergy = areaEnergy + peopleEnergy + applianceEnergy;
+
+    let cost = totalEnergy * 8; // ₹ per kWh
+    let co2 = totalEnergy * 0.82;
+
+    let efficiency = "";
+    let suggestion = "";
+
+    if (totalEnergy < 100) {
+        efficiency = "High Efficiency ✅";
+        suggestion = "Great! Maintain current usage.";
+    } else if (totalEnergy < 200) {
+        efficiency = "Moderate Efficiency ⚠️";
+        suggestion = "Use energy-efficient appliances.";
+    } else {
+        efficiency = "Low Efficiency ❌";
+        suggestion = "Reduce usage, install solar, switch to LEDs.";
+    }
+
+    let score = Math.max(0, 100 - totalEnergy);
+
+    document.getElementById("results").innerHTML = `
+        <b>Total Energy:</b> ${totalEnergy.toFixed(2)} kWh <br>
+        <b>Cost:</b> ₹${cost.toFixed(2)} <br>
+        <b>CO₂ Emissions:</b> ${co2.toFixed(2)} kg <br>
+        <b>Efficiency:</b> ${efficiency} <br>
+        <b>Green Score:</b> ${score}/100 🌱 <br>
+        <b>Suggestion:</b> ${suggestion}
+    `;
+
+    // Chart
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("chart"), {
+        type: 'bar',
+        data: {
+            labels: ["Area", "People", "Appliances"],
+            datasets: [{
+                label: "Energy Consumption",
+                data: [areaEnergy, peopleEnergy, applianceEnergy]
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
